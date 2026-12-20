@@ -10,10 +10,12 @@ namespace UsersManagement.Api.Controllers;
 public class UsersController : ControllerBase
 {
     private readonly ApplicationDbContext _context;
+    private readonly TimeProvider _timeProvider;
 
-    public UsersController(ApplicationDbContext context)
+    public UsersController(ApplicationDbContext context, TimeProvider timeProvider)
     {
         _context = context;
+        _timeProvider = timeProvider;
     }
 
     // Get total user count
@@ -62,7 +64,7 @@ public class UsersController : ControllerBase
             Category2 = createUserDto.Category2,
             Category3 = createUserDto.Category3,
             Category4 = createUserDto.Category4,
-            Date = DateTime.Now,
+            CreatedAt = _timeProvider.GetUtcNow().UtcDateTime,
             RegistrationDate = createUserDto.RegistrationDate,
             SubscriptionExpirationDate = createUserDto.SubscriptionExpirationDate,
             RegistrationCode = createUserDto.RegistrationCode,
@@ -181,6 +183,7 @@ public class UsersController : ControllerBase
             user.Identifier,
             user.IsVerified,
             user.IsActive,
+            user.CreatedAt,
             Roles = user.Roles.Select(r => r.Name).ToList()
         };
 

@@ -18,7 +18,8 @@ public class User
     [MaxLength(15)]
     public string? MobileNumber { get; set; }
 
-    public DateTime Date { get; set; }
+    /// <summary>When the user was created, in UTC.</summary>
+    public DateTime CreatedAt { get; set; }
 
     public DateTime? BirthDate { get; set; }
 

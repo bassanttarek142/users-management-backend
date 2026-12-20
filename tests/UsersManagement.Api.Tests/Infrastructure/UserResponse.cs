@@ -39,5 +39,7 @@ public sealed class UserResponse
 
     public bool IsActive { get; set; }
 
+    public DateTime? CreatedAt { get; set; }
+
     public List<string> Roles { get; set; } = [];
 }

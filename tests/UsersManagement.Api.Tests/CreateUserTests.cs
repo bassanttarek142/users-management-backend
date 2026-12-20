@@ -135,4 +135,14 @@ public sealed class CreateUserTests : ApiTestBase
 
         Assert.Equal(new[] { "Admin", "Reviewer" }, created.Roles.Order());
     }
+
+    [Fact]
+    public async Task Records_the_creation_time_in_utc()
+    {
+        var created = await CreateUserAsync(NewUser());
+
+        var json = await Client.GetStringAsync($"{UsersUrl}/{created.Id}");
+
+        Assert.Contains("\"createdAt\":\"2026-01-15T09:30:00Z\"", json);
+    }
 }

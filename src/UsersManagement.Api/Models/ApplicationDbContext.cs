@@ -25,6 +25,11 @@ public class ApplicationDbContext : DbContext
             .HasIndex(u => u.Email)
             .IsUnique();
 
+        // SQL Server's datetime2 has no time zone, so mark values read back as UTC.
+        modelBuilder.Entity<User>()
+            .Property(u => u.CreatedAt)
+            .HasConversion(value => value, value => DateTime.SpecifyKind(value, DateTimeKind.Utc));
+
         // Seed roles into the database
         modelBuilder.Entity<Role>().HasData(
             new Role { Id = 1, Name = "Manager" },
