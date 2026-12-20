@@ -1,5 +1,4 @@
 using System.ComponentModel.DataAnnotations;
-using System.Text.Json.Serialization;
 
 namespace UsersManagement.Api.Models;
 
@@ -8,20 +7,19 @@ public class User
     public int Id { get; set; }
 
     [MaxLength(400)]
-    public string FirstName { get; set; }
+    public required string FirstName { get; set; }
 
     [MaxLength(400)]
-    public string LastName { get; set; }
+    public required string LastName { get; set; }
 
-    [EmailAddress]
     [MaxLength(255)]
-    public string Email { get; set; }
+    public required string Email { get; set; }
 
-    [Phone]
     [MaxLength(15)]
     public string? MobileNumber { get; set; }
 
-    public DateTime Date { get; set; }
+    /// <summary>When the user was created, in UTC.</summary>
+    public DateTime CreatedAt { get; set; }
 
     public DateTime? BirthDate { get; set; }
 
@@ -51,11 +49,7 @@ public class User
 
     public bool IsVerified { get; set; }
 
-    public bool IsActive { get; set; }  
+    public bool IsActive { get; set; }
 
-    [JsonIgnore]
-    public ICollection<Role> Roles { get; set; }
-
-  
-    public IEnumerable<string> RoleNames => Roles?.Select(r => r.Name);
+    public ICollection<Role> Roles { get; set; } = [];
 }

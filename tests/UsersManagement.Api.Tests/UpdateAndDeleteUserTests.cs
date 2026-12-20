@@ -48,7 +48,7 @@ public sealed class UpdateAndDeleteUserTests : ApiTestBase
 
         var response = await Client.DeleteAsync($"{UsersUrl}/{created.Id}");
 
-        Assert.True(response.IsSuccessStatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await Client.GetAsync($"{UsersUrl}/{created.Id}")).StatusCode);
     }
 
