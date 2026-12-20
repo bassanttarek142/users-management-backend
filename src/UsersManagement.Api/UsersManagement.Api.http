@@ -1,0 +1,40 @@
+# Requests for the users API. Run them from Visual Studio, Rider or the VS Code REST Client extension.
+@baseUrl = http://localhost:5134
+
+### Count users
+GET {{baseUrl}}/api/users/count
+
+### List users (all filters are optional)
+GET {{baseUrl}}/api/users?search=mona&gender=female&role=Examinee&isVerified=true&isActive=true
+
+### Get one user
+GET {{baseUrl}}/api/users/1
+
+### Create a user
+POST {{baseUrl}}/api/users
+Content-Type: application/json
+
+{
+  "firstName": "Mona",
+  "lastName": "Adel",
+  "email": "mona.adel@example.com",
+  "mobileNumber": "01000000001",
+  "gender": "Female",
+  "roles": ["Examinee"]
+}
+
+### Update a user
+PUT {{baseUrl}}/api/users/1
+Content-Type: application/json
+
+{
+  "firstName": "Mona",
+  "lastName": "Adel",
+  "email": "mona.adel@example.com",
+  "mobileNumber": "01000000001",
+  "roles": ["Reviewer"],
+  "isActive": true
+}
+
+### Delete a user
+DELETE {{baseUrl}}/api/users/1

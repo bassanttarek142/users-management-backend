@@ -1,6 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 
-namespace Qorrect_Backend_Task.Models
+namespace UsersManagement.Api.Models
 {
     public class ApplicationDbContext : DbContext
     {

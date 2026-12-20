@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
-namespace Qorrect_Backend_Task.Dtos
+namespace UsersManagement.Api.Dtos
 {
     public class CreateUserDto
     {

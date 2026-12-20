@@ -4,7 +4,7 @@
     <TargetFramework>net8.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <RootNamespace>Qorrect_Backend_Task</RootNamespace>
+    <RootNamespace>UsersManagement.Api</RootNamespace>
     <UserSecretsId>28f2fe30-9479-4715-adae-46b1cd0d8f0d</UserSecretsId>
     <DockerDefaultTargetOS>Windows</DockerDefaultTargetOS>
   </PropertyGroup>

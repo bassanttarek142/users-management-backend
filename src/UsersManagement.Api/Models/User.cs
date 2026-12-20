@@ -1,6 +1,7 @@
-﻿using Qorrect_Backend_Task.Models;
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
+
+namespace UsersManagement.Api.Models;
 
 public class User
 {
