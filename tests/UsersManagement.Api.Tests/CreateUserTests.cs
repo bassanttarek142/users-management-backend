@@ -85,4 +85,16 @@ public sealed class CreateUserTests : ApiTestBase
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
+
+    [Fact]
+    public async Task The_mobile_number_is_optional()
+    {
+        var body = NewUser();
+        body.Remove("mobileNumber");
+
+        var created = await CreateUserAsync(body);
+
+        var user = await ReadAsync<UserResponse>(await Client.GetAsync($"{UsersUrl}/{created.Id}"));
+        Assert.Null(user.MobileNumber);
+    }
 }

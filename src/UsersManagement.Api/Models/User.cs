@@ -19,7 +19,7 @@ public class User
 
     [Phone]
     [MaxLength(15)]
-    public string MobileNumber { get; set; }
+    public string? MobileNumber { get; set; }
 
     public DateTime Date { get; set; }
 
