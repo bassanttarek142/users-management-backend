@@ -1,6 +1,8 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace UsersManagement.Api.Dtos;
 
-/// <summary>Optional filters for the user list. Filters that are given must all match.</summary>
+/// <summary>Filters and paging for the user list. Every filter is optional; the ones given must all match.</summary>
 public sealed class UserQuery
 {
     /// <summary>Part of the full name or the email, case-insensitive.</summary>
@@ -15,4 +17,12 @@ public sealed class UserQuery
     public bool? IsVerified { get; set; }
 
     public bool? IsActive { get; set; }
+
+    /// <summary>The page to return, starting at 1.</summary>
+    [Range(1, 1_000_000)]
+    public int Page { get; set; } = 1;
+
+    /// <summary>How many users one page holds, from 1 to 100.</summary>
+    [Range(1, 100)]
+    public int PageSize { get; set; } = 20;
 }

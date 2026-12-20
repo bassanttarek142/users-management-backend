@@ -10,11 +10,20 @@ public sealed class UserService(ApplicationDbContext db, TimeProvider timeProvid
 {
     public Task<int> CountAsync(CancellationToken cancellationToken) => db.Users.CountAsync(cancellationToken);
 
-    public async Task<IReadOnlyList<UserSummaryDto>> ListAsync(UserQuery query, CancellationToken cancellationToken) =>
-        await Filter(db.Users.AsNoTracking(), query)
+    public async Task<PagedResult<UserSummaryDto>> ListAsync(UserQuery query, CancellationToken cancellationToken)
+    {
+        var users = Filter(db.Users.AsNoTracking(), query);
+
+        var totalCount = await users.CountAsync(cancellationToken);
+        var items = await users
             .OrderBy(user => user.Id)
+            .Skip((query.Page - 1) * query.PageSize)
+            .Take(query.PageSize)
             .Select(UserMappings.ToSummary)
             .ToListAsync(cancellationToken);
+
+        return new PagedResult<UserSummaryDto>(items, query.Page, query.PageSize, totalCount);
+    }
 
     public async Task<UserDetailsDto> GetAsync(int id, CancellationToken cancellationToken)
     {

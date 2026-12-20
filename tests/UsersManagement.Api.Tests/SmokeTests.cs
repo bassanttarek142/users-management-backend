@@ -23,8 +23,9 @@ public sealed class SmokeTests : ApiTestBase
         var json = await Client.GetStringAsync(UsersUrl);
         using var document = JsonDocument.Parse(json);
 
-        Assert.Equal(JsonValueKind.Array, document.RootElement.ValueKind);
-        Assert.Equal(JsonValueKind.Array, document.RootElement[0].GetProperty("roles").ValueKind);
+        var items = document.RootElement.GetProperty("items");
+        Assert.Equal(JsonValueKind.Array, items.ValueKind);
+        Assert.Equal(JsonValueKind.Array, items[0].GetProperty("roles").ValueKind);
         Assert.DoesNotContain("$id", json);
     }
 

@@ -95,8 +95,62 @@ public sealed class GetUsersTests : ApiTestBase
         Assert.Empty(users);
     }
 
-    private async Task<List<UserResponse>> ListAsync(string query) =>
-        await ReadAsync<List<UserResponse>>(await Client.GetAsync(UsersUrl + query));
+    [Fact]
+    public async Task Pages_through_users_in_the_order_they_were_created()
+    {
+        for (var i = 1; i <= 5; i++)
+        {
+            await CreateUserAsync(NewUser(firstName: $"User{i}", email: $"user{i}@example.com"));
+        }
+
+        var page = await PageAsync("?page=2&pageSize=2");
+
+        Assert.Equal(new[] { "User3", "User4" }, page.Items.Select(u => u.FirstName));
+        Assert.Equal(2, page.Page);
+        Assert.Equal(2, page.PageSize);
+        Assert.Equal(5, page.TotalCount);
+        Assert.Equal(3, page.TotalPages);
+    }
+
+    [Fact]
+    public async Task Returns_the_first_20_users_when_no_page_is_given()
+    {
+        await CreateUserAsync(NewUser());
+
+        var page = await PageAsync("");
+
+        Assert.Equal(1, page.Page);
+        Assert.Equal(20, page.PageSize);
+        Assert.Equal(1, page.TotalPages);
+    }
+
+    [Fact]
+    public async Task The_total_count_takes_the_filters_into_account()
+    {
+        await SeedThreeUsersAsync();
+
+        var page = await PageAsync("?isActive=true&pageSize=1");
+
+        Assert.Single(page.Items);
+        Assert.Equal(2, page.TotalCount);
+        Assert.Equal(2, page.TotalPages);
+    }
+
+    [Theory]
+    [InlineData("?page=0")]
+    [InlineData("?pageSize=0")]
+    [InlineData("?pageSize=101")]
+    public async Task Rejects_an_invalid_page(string query)
+    {
+        var response = await Client.GetAsync(UsersUrl + query);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    private async Task<List<UserResponse>> ListAsync(string query) => (await PageAsync(query)).Items;
+
+    private async Task<PagedResponse<UserResponse>> PageAsync(string query) =>
+        await ReadAsync<PagedResponse<UserResponse>>(await Client.GetAsync(UsersUrl + query));
 
     private async Task SeedThreeUsersAsync()
     {

@@ -13,7 +13,7 @@ public sealed class UsersController(IUserService users) : ControllerBase
     public Task<int> Count(CancellationToken cancellationToken) => users.CountAsync(cancellationToken);
 
     [HttpGet]
-    public Task<IReadOnlyList<UserSummaryDto>> List([FromQuery] UserQuery query, CancellationToken cancellationToken) =>
+    public Task<PagedResult<UserSummaryDto>> List([FromQuery] UserQuery query, CancellationToken cancellationToken) =>
         users.ListAsync(query, cancellationToken);
 
     [HttpGet("{id:int}")]

@@ -11,7 +11,7 @@ public interface IUserService
 {
     Task<int> CountAsync(CancellationToken cancellationToken);
 
-    Task<IReadOnlyList<UserSummaryDto>> ListAsync(UserQuery query, CancellationToken cancellationToken);
+    Task<PagedResult<UserSummaryDto>> ListAsync(UserQuery query, CancellationToken cancellationToken);
 
     Task<UserDetailsDto> GetAsync(int id, CancellationToken cancellationToken);
 
