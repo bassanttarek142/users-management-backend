@@ -92,4 +92,32 @@ public sealed class UpdateAndDeleteUserTests : ApiTestBase
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
+
+    [Fact]
+    public async Task Update_keeps_the_fields_that_are_not_sent()
+    {
+        var created = await CreateUserAsync(NewUser(roles: ["Reviewer"]));
+
+        var response = await Client.PutAsJsonAsync($"{UsersUrl}/{created.Id}", new { isActive = false });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var user = await ReadAsync<UserResponse>(await Client.GetAsync($"{UsersUrl}/{created.Id}"));
+        Assert.False(user.IsActive);
+        Assert.Equal("Mona", user.FirstName);
+        Assert.Equal("mona.adel@example.com", user.Email);
+        Assert.Equal("01000000001", user.MobileNumber);
+        Assert.Equal(new[] { "Reviewer" }, user.Roles);
+    }
+
+    [Fact]
+    public async Task Update_validates_the_fields_that_are_sent()
+    {
+        var created = await CreateUserAsync(NewUser());
+
+        var badEmail = await Client.PutAsJsonAsync($"{UsersUrl}/{created.Id}", new { email = "not-an-email" });
+        var longName = await Client.PutAsJsonAsync($"{UsersUrl}/{created.Id}", new { firstName = new string('a', 401) });
+
+        Assert.Equal(HttpStatusCode.BadRequest, badEmail.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, longName.StatusCode);
+    }
 }
