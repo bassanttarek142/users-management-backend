@@ -1,0 +1,15 @@
+# Keep the build context small: only what the Dockerfile copies is needed.
+**/bin/
+**/obj/
+**/.vs/
+**/.vscode/
+**/.idea/
+**/*.user
+.git/
+.github/
+tests/
+docs/
+*.md
+Dockerfile
+docker-compose.yml
+.env

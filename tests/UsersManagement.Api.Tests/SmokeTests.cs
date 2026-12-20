@@ -51,4 +51,13 @@ public sealed class SmokeTests : ApiTestBase
         var errors = problem.RootElement.GetProperty("errors").GetProperty("Roles");
         Assert.Equal("Unknown roles: Wizard.", errors[0].GetString());
     }
+
+    [Fact]
+    public async Task The_health_endpoint_reports_a_working_database()
+    {
+        var response = await Client.GetAsync("/health");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("Healthy", await response.Content.ReadAsStringAsync());
+    }
 }
