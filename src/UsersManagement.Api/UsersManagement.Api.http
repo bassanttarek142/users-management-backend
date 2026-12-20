@@ -4,8 +4,8 @@
 ### Count users
 GET {{baseUrl}}/api/users/count
 
-### List users (all filters are optional)
-GET {{baseUrl}}/api/users?search=mona&gender=female&role=Examinee&isVerified=true&isActive=true
+### List users (every filter is optional; pages hold 20 users by default, at most 100)
+GET {{baseUrl}}/api/users?search=mona&gender=female&role=Examinee&isVerified=true&isActive=true&page=1&pageSize=20
 
 ### Get one user
 GET {{baseUrl}}/api/users/1
