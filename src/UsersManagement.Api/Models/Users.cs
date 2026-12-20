@@ -1,4 +1,4 @@
-﻿using Qorrect_Backend_Task.Models;
+﻿using UsersManagement.Api.Models;
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
 

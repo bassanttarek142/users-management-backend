@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using Qorrect_Backend_Task.Models;
+using UsersManagement.Api.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 

@@ -1,12 +1,12 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Qorrect_Backend_Task.Dtos;
-using Qorrect_Backend_Task.Models;
+using UsersManagement.Api.Dtos;
+using UsersManagement.Api.Models;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace Qorrect_Backend_Task.Controllers
+namespace UsersManagement.Api.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]

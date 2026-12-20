@@ -5,11 +5,11 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
-using Qorrect_Backend_Task.Models;
+using UsersManagement.Api.Models;
 
 #nullable disable
 
-namespace Qorrect_Backend_Task.Migrations
+namespace UsersManagement.Api.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
     [Migration("20240901141256_InitialCreate")]
@@ -25,7 +25,7 @@ namespace Qorrect_Backend_Task.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("Qorrect_Backend_Task.Models.Role", b =>
+            modelBuilder.Entity("UsersManagement.Api.Models.Role", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -180,7 +180,7 @@ namespace Qorrect_Backend_Task.Migrations
 
             modelBuilder.Entity("RoleUser", b =>
                 {
-                    b.HasOne("Qorrect_Backend_Task.Models.Role", null)
+                    b.HasOne("UsersManagement.Api.Models.Role", null)
                         .WithMany()
                         .HasForeignKey("RolesId")
                         .OnDelete(DeleteBehavior.Cascade)
