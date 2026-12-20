@@ -2,20 +2,21 @@ using System.ComponentModel.DataAnnotations;
 
 namespace UsersManagement.Api.Dtos;
 
+/// <summary>The data needed to create a user.</summary>
 public class CreateUserDto
 {
     [Required]
     [MaxLength(400)]
-    public string FirstName { get; set; }
+    public string FirstName { get; set; } = string.Empty;
 
     [Required]
     [MaxLength(400)]
-    public string LastName { get; set; }
+    public string LastName { get; set; } = string.Empty;
 
     [Required]
     [EmailAddress]
     [MaxLength(255)]
-    public string Email { get; set; }
+    public string Email { get; set; } = string.Empty;
 
     [Phone]
     [MaxLength(15)]
@@ -51,8 +52,8 @@ public class CreateUserDto
 
     [Required]
     [MinLength(1, ErrorMessage = "Give the user at least one role.")]
-    public List<string> Roles { get; set; }
+    public List<string> Roles { get; set; } = [];
 
-    // New property
-    public bool IsActive { get; set; } = true;  // Default to true
+    /// <summary>New users are active unless this is set to false.</summary>
+    public bool IsActive { get; set; } = true;
 }
