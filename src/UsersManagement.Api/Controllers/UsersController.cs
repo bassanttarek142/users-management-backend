@@ -103,13 +103,13 @@ namespace UsersManagement.Api.Controllers
             var usersQuery = _context.Users.Include(u => u.Roles).AsQueryable();
 
             
-            if (!string.IsNullOrEmpty(search))
+            if (!string.IsNullOrWhiteSpace(search))
             {
+                // Contains() is translated without LIKE wildcards, so % and _ in the search text match literally.
+                var term = search.Trim().ToLower();
                 usersQuery = usersQuery.Where(u =>
-                    EF.Functions.Like((u.FirstName + " " + u.LastName), $"%{search}%") || 
-                    EF.Functions.Like(u.FirstName, $"%{search}%") ||                      
-                    EF.Functions.Like(u.LastName, $"%{search}%") ||                       
-                    EF.Functions.Like(u.Email, $"%{search}%"));                           
+                    (u.FirstName + " " + u.LastName).ToLower().Contains(term) ||
+                    u.Email.ToLower().Contains(term));
             }
 
             
