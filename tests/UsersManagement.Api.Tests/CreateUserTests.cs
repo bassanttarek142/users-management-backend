@@ -116,4 +116,23 @@ public sealed class CreateUserTests : ApiTestBase
 
         Assert.Equal("mona.adel@example.com", created.Email);
     }
+
+    [Fact]
+    public async Task Rejects_a_user_without_any_role()
+    {
+        var body = NewUser();
+        body["roles"] = Array.Empty<string>();
+
+        var response = await PostUserAsync(body);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Ignores_case_and_repeated_role_names()
+    {
+        var created = await CreateUserAsync(NewUser(roles: ["Admin", "admin", "ADMIN", "reviewer"]));
+
+        Assert.Equal(new[] { "Admin", "Reviewer" }, created.Roles.Order());
+    }
 }

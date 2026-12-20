@@ -80,4 +80,16 @@ public sealed class UpdateAndDeleteUserTests : ApiTestBase
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
+
+    [Fact]
+    public async Task Update_rejects_an_empty_role_list()
+    {
+        var created = await CreateUserAsync(NewUser());
+        var changes = NewUser();
+        changes["roles"] = Array.Empty<string>();
+
+        var response = await Client.PutAsJsonAsync($"{UsersUrl}/{created.Id}", changes);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
 }

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
@@ -51,8 +51,8 @@ namespace UsersManagement.Api.Dtos
 
         public bool IsVerified { get; set; }
 
-        // Use "Roles" instead of "RoleIds"
         [Required]
+        [MinLength(1, ErrorMessage = "Give the user at least one role.")]
         public List<string> Roles { get; set; }
 
         // New property

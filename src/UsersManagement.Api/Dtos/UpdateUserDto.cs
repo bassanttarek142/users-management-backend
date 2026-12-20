@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace UsersManagement.Api.Dtos;
 
 public class UpdateUserDto
@@ -17,6 +19,7 @@ public class UpdateUserDto
     public string? RegistrationCode { get; set; }
     public string? Identifier { get; set; }
     public bool? IsVerified { get; set; }
+    [MinLength(1, ErrorMessage = "Give the user at least one role.")]
     public List<string> Roles { get; set; }
     public bool? IsActive { get; set; }  // Include this property
 }

@@ -47,15 +47,10 @@ namespace UsersManagement.Api.Controllers
                 return EmailTaken(email);
             }
 
-            // Fetch roles by their names
-            var roles = await _context.Roles
-                .Where(r => createUserDto.Roles.Contains(r.Name))
-                .ToListAsync();
-
-            if (roles.Count != createUserDto.Roles.Count)
+            var (roles, unknownRoles) = await FindRolesAsync(createUserDto.Roles);
+            if (unknownRoles.Count > 0)
             {
-                var invalidRoles = createUserDto.Roles.Except(roles.Select(r => r.Name));
-                return BadRequest($"Invalid roles: {string.Join(", ", invalidRoles)}");
+                return UnknownRoles(unknownRoles);
             }
 
             var user = new User
@@ -242,16 +237,12 @@ namespace UsersManagement.Api.Controllers
             user.RegistrationCode = updateUserDto.RegistrationCode ?? user.RegistrationCode;
             user.Identifier = updateUserDto.Identifier ?? user.Identifier;
 
-            if (updateUserDto.Roles != null && updateUserDto.Roles.Any())
+            if (updateUserDto.Roles != null)
             {
-                var roles = await _context.Roles
-                    .Where(r => updateUserDto.Roles.Contains(r.Name))
-                    .ToListAsync();
-
-                if (roles.Count != updateUserDto.Roles.Count)
+                var (roles, unknownRoles) = await FindRolesAsync(updateUserDto.Roles);
+                if (unknownRoles.Count > 0)
                 {
-                    var invalidRoles = updateUserDto.Roles.Except(roles.Select(r => r.Name));
-                    return BadRequest($"Invalid roles: {string.Join(", ", invalidRoles)}");
+                    return UnknownRoles(unknownRoles);
                 }
 
                 user.Roles.Clear();
@@ -290,6 +281,32 @@ namespace UsersManagement.Api.Controllers
             await _context.SaveChangesAsync();
 
             return Ok($"User with ID {id} has been deleted.");
+        }
+
+        // Finds roles by name. Case and repeated names are ignored; names that match no role come back in Unknown.
+        private async Task<(List<Role> Roles, List<string> Unknown)> FindRolesAsync(IEnumerable<string> names)
+        {
+            var requested = names
+                .Select(name => name.Trim())
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            // There are only a handful of roles, so matching them in memory is cheap and behaves the same on every database.
+            var allRoles = await _context.Roles.ToListAsync();
+            var roles = allRoles
+                .Where(role => requested.Contains(role.Name, StringComparer.OrdinalIgnoreCase))
+                .ToList();
+            var unknown = requested
+                .Where(name => !roles.Any(role => string.Equals(role.Name, name, StringComparison.OrdinalIgnoreCase)))
+                .ToList();
+
+            return (roles, unknown);
+        }
+
+        private ActionResult UnknownRoles(IEnumerable<string> names)
+        {
+            ModelState.AddModelError("Roles", $"Unknown roles: {string.Join(", ", names)}.");
+            return ValidationProblem(ModelState);
         }
 
         // Emails are stored trimmed and in lower case, so "Mona@Example.com" and "mona@example.com" are the same user.
