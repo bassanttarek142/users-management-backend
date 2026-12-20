@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using UsersManagement.Api.Dtos;
 using UsersManagement.Api.Models;
@@ -41,6 +41,12 @@ namespace UsersManagement.Api.Controllers
                 return BadRequest(ModelState);
             }
 
+            var email = NormalizeEmail(createUserDto.Email);
+            if (await _context.Users.AnyAsync(u => u.Email == email))
+            {
+                return EmailTaken(email);
+            }
+
             // Fetch roles by their names
             var roles = await _context.Roles
                 .Where(r => createUserDto.Roles.Contains(r.Name))
@@ -56,7 +62,7 @@ namespace UsersManagement.Api.Controllers
             {
                 FirstName = createUserDto.FirstName,
                 LastName = createUserDto.LastName,
-                Email = createUserDto.Email,
+                Email = email,
                 MobileNumber = createUserDto.MobileNumber,
                 BirthDate = createUserDto.BirthDate,
                 Gender = createUserDto.Gender,
@@ -211,7 +217,17 @@ namespace UsersManagement.Api.Controllers
 
             user.FirstName = updateUserDto.FirstName ?? user.FirstName;
             user.LastName = updateUserDto.LastName ?? user.LastName;
-            user.Email = updateUserDto.Email ?? user.Email;
+            if (updateUserDto.Email is not null)
+            {
+                var email = NormalizeEmail(updateUserDto.Email);
+                if (await _context.Users.AnyAsync(u => u.Id != id && u.Email == email))
+                {
+                    return EmailTaken(email);
+                }
+
+                user.Email = email;
+            }
+
             user.MobileNumber = updateUserDto.MobileNumber ?? user.MobileNumber;
             user.BirthDate = updateUserDto.BirthDate ?? user.BirthDate;
             user.Gender = updateUserDto.Gender ?? user.Gender;
@@ -275,5 +291,14 @@ namespace UsersManagement.Api.Controllers
 
             return Ok($"User with ID {id} has been deleted.");
         }
+
+        // Emails are stored trimmed and in lower case, so "Mona@Example.com" and "mona@example.com" are the same user.
+        private static string NormalizeEmail(string email) => email.Trim().ToLowerInvariant();
+
+        private ObjectResult EmailTaken(string email) =>
+            Problem(
+                statusCode: StatusCodes.Status409Conflict,
+                title: "Email already in use",
+                detail: $"A user with the email '{email}' already exists.");
     }
 }

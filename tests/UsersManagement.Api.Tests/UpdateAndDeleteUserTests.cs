@@ -59,4 +59,25 @@ public sealed class UpdateAndDeleteUserTests : ApiTestBase
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
+
+    [Fact]
+    public async Task Update_rejects_an_email_that_another_user_has()
+    {
+        await CreateUserAsync(NewUser(email: "omar@example.com"));
+        var mona = await CreateUserAsync(NewUser(email: "mona@example.com"));
+
+        var response = await Client.PutAsJsonAsync($"{UsersUrl}/{mona.Id}", NewUser(email: "OMAR@example.com"));
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Update_accepts_the_users_own_email()
+    {
+        var mona = await CreateUserAsync(NewUser(email: "mona@example.com"));
+
+        var response = await Client.PutAsJsonAsync($"{UsersUrl}/{mona.Id}", NewUser(lastName: "Kamal", email: "mona@example.com"));
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
 }

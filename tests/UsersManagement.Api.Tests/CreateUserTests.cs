@@ -97,4 +97,23 @@ public sealed class CreateUserTests : ApiTestBase
         var user = await ReadAsync<UserResponse>(await Client.GetAsync($"{UsersUrl}/{created.Id}"));
         Assert.Null(user.MobileNumber);
     }
+
+    [Fact]
+    public async Task Rejects_an_email_that_is_already_used()
+    {
+        await CreateUserAsync(NewUser(email: "mona@example.com"));
+
+        var response = await PostUserAsync(NewUser(firstName: "Copy", email: " Mona@Example.com "));
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Equal(1, await ReadAsync<int>(await Client.GetAsync($"{UsersUrl}/count")));
+    }
+
+    [Fact]
+    public async Task Stores_the_email_trimmed_and_in_lower_case()
+    {
+        var created = await CreateUserAsync(NewUser(email: " Mona.Adel@Example.com"));
+
+        Assert.Equal("mona.adel@example.com", created.Email);
+    }
 }
