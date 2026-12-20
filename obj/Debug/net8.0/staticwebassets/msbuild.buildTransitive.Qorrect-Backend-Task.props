@@ -1,3 +1,0 @@
-﻿<Project>
-  <Import Project="..\buildMultiTargeting\Qorrect-Backend-Task.props" />
-</Project>
