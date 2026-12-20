@@ -21,17 +21,20 @@ public sealed class UsersController(IUserService users) : ControllerBase
         users.GetAsync(id, cancellationToken);
 
     [HttpPost]
-    public Task<UserDetailsDto> Create(CreateUserDto request, CancellationToken cancellationToken) =>
-        users.CreateAsync(request, cancellationToken);
+    public async Task<CreatedAtActionResult> Create(CreateUserDto request, CancellationToken cancellationToken)
+    {
+        var user = await users.CreateAsync(request, cancellationToken);
+        return CreatedAtAction(nameof(Get), new { id = user.Id }, user);
+    }
 
     [HttpPut("{id:int}")]
     public Task<UserDetailsDto> Update(int id, UpdateUserDto request, CancellationToken cancellationToken) =>
         users.UpdateAsync(id, request, cancellationToken);
 
     [HttpDelete("{id:int}")]
-    public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
+    public async Task<NoContentResult> Delete(int id, CancellationToken cancellationToken)
     {
         await users.DeleteAsync(id, cancellationToken);
-        return Ok($"User with ID {id} has been deleted.");
+        return NoContent();
     }
 }

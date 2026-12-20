@@ -1,3 +1,4 @@
+using System.Net;
 using System.Net.Http.Json;
 
 namespace UsersManagement.Api.Tests.Infrastructure;
@@ -41,7 +42,7 @@ public abstract class ApiTestBase : IDisposable
     protected async Task<UserResponse> CreateUserAsync(object body)
     {
         var response = await PostUserAsync(body);
-        Assert.True(response.IsSuccessStatusCode, await response.Content.ReadAsStringAsync());
+        Assert.True(response.StatusCode == HttpStatusCode.Created, await response.Content.ReadAsStringAsync());
         return await ReadAsync<UserResponse>(response);
     }
 

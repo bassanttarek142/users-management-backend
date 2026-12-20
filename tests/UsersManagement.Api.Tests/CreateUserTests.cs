@@ -145,4 +145,14 @@ public sealed class CreateUserTests : ApiTestBase
 
         Assert.Contains("\"createdAt\":\"2026-01-15T09:30:00Z\"", json);
     }
+
+    [Fact]
+    public async Task Answers_201_with_the_location_of_the_new_user()
+    {
+        var response = await PostUserAsync(NewUser());
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var created = await ReadAsync<UserResponse>(response);
+        Assert.Equal($"/api/users/{created.Id}", response.Headers.Location?.AbsolutePath);
+    }
 }
