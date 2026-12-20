@@ -51,11 +51,11 @@ public class User
 
     public bool IsVerified { get; set; }
 
-    public bool IsActive { get; set; }  
+    public bool IsActive { get; set; }
 
     [JsonIgnore]
     public ICollection<Role> Roles { get; set; }
 
-  
+
     public IEnumerable<string> RoleNames => Roles?.Select(r => r.Name);
 }
