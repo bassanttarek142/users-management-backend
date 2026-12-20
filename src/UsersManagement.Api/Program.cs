@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using UsersManagement.Api.Models;
+using UsersManagement.Api.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 

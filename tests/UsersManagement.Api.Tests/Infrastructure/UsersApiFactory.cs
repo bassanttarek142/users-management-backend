@@ -8,7 +8,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Time.Testing;
-using UsersManagement.Api.Models;
+using UsersManagement.Api.Data;
 
 namespace UsersManagement.Api.Tests.Infrastructure;
 

@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using UsersManagement.Api.Data;
 using UsersManagement.Api.Dtos;
 using UsersManagement.Api.Models;
 

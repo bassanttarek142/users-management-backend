@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
+using UsersManagement.Api.Models;
 
-namespace UsersManagement.Api.Models;
+namespace UsersManagement.Api.Data;
 
 public class ApplicationDbContext : DbContext
 {
