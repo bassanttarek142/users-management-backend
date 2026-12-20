@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using UsersManagement.Api.Dtos;
 using UsersManagement.Api.Models;
@@ -41,22 +41,23 @@ namespace UsersManagement.Api.Controllers
                 return BadRequest(ModelState);
             }
 
-            // Fetch roles by their names
-            var roles = await _context.Roles
-                .Where(r => createUserDto.Roles.Contains(r.Name))
-                .ToListAsync();
-
-            if (roles.Count != createUserDto.Roles.Count)
+            var email = NormalizeEmail(createUserDto.Email);
+            if (await _context.Users.AnyAsync(u => u.Email == email))
             {
-                var invalidRoles = createUserDto.Roles.Except(roles.Select(r => r.Name));
-                return BadRequest($"Invalid roles: {string.Join(", ", invalidRoles)}");
+                return EmailTaken(email);
+            }
+
+            var (roles, unknownRoles) = await FindRolesAsync(createUserDto.Roles);
+            if (unknownRoles.Count > 0)
+            {
+                return UnknownRoles(unknownRoles);
             }
 
             var user = new User
             {
                 FirstName = createUserDto.FirstName,
                 LastName = createUserDto.LastName,
-                Email = createUserDto.Email,
+                Email = email,
                 MobileNumber = createUserDto.MobileNumber,
                 BirthDate = createUserDto.BirthDate,
                 Gender = createUserDto.Gender,
@@ -102,13 +103,13 @@ namespace UsersManagement.Api.Controllers
             var usersQuery = _context.Users.Include(u => u.Roles).AsQueryable();
 
             
-            if (!string.IsNullOrEmpty(search))
+            if (!string.IsNullOrWhiteSpace(search))
             {
+                // Contains() is translated without LIKE wildcards, so % and _ in the search text match literally.
+                var term = search.Trim().ToLower();
                 usersQuery = usersQuery.Where(u =>
-                    EF.Functions.Like((u.FirstName + " " + u.LastName), $"%{search}%") || 
-                    EF.Functions.Like(u.FirstName, $"%{search}%") ||                      
-                    EF.Functions.Like(u.LastName, $"%{search}%") ||                       
-                    EF.Functions.Like(u.Email, $"%{search}%"));                           
+                    (u.FirstName + " " + u.LastName).ToLower().Contains(term) ||
+                    u.Email.ToLower().Contains(term));
             }
 
             
@@ -211,7 +212,17 @@ namespace UsersManagement.Api.Controllers
 
             user.FirstName = updateUserDto.FirstName ?? user.FirstName;
             user.LastName = updateUserDto.LastName ?? user.LastName;
-            user.Email = updateUserDto.Email ?? user.Email;
+            if (updateUserDto.Email is not null)
+            {
+                var email = NormalizeEmail(updateUserDto.Email);
+                if (await _context.Users.AnyAsync(u => u.Id != id && u.Email == email))
+                {
+                    return EmailTaken(email);
+                }
+
+                user.Email = email;
+            }
+
             user.MobileNumber = updateUserDto.MobileNumber ?? user.MobileNumber;
             user.BirthDate = updateUserDto.BirthDate ?? user.BirthDate;
             user.Gender = updateUserDto.Gender ?? user.Gender;
@@ -226,16 +237,12 @@ namespace UsersManagement.Api.Controllers
             user.RegistrationCode = updateUserDto.RegistrationCode ?? user.RegistrationCode;
             user.Identifier = updateUserDto.Identifier ?? user.Identifier;
 
-            if (updateUserDto.Roles != null && updateUserDto.Roles.Any())
+            if (updateUserDto.Roles != null)
             {
-                var roles = await _context.Roles
-                    .Where(r => updateUserDto.Roles.Contains(r.Name))
-                    .ToListAsync();
-
-                if (roles.Count != updateUserDto.Roles.Count)
+                var (roles, unknownRoles) = await FindRolesAsync(updateUserDto.Roles);
+                if (unknownRoles.Count > 0)
                 {
-                    var invalidRoles = updateUserDto.Roles.Except(roles.Select(r => r.Name));
-                    return BadRequest($"Invalid roles: {string.Join(", ", invalidRoles)}");
+                    return UnknownRoles(unknownRoles);
                 }
 
                 user.Roles.Clear();
@@ -275,5 +282,40 @@ namespace UsersManagement.Api.Controllers
 
             return Ok($"User with ID {id} has been deleted.");
         }
+
+        // Finds roles by name. Case and repeated names are ignored; names that match no role come back in Unknown.
+        private async Task<(List<Role> Roles, List<string> Unknown)> FindRolesAsync(IEnumerable<string> names)
+        {
+            var requested = names
+                .Select(name => name.Trim())
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            // There are only a handful of roles, so matching them in memory is cheap and behaves the same on every database.
+            var allRoles = await _context.Roles.ToListAsync();
+            var roles = allRoles
+                .Where(role => requested.Contains(role.Name, StringComparer.OrdinalIgnoreCase))
+                .ToList();
+            var unknown = requested
+                .Where(name => !roles.Any(role => string.Equals(role.Name, name, StringComparison.OrdinalIgnoreCase)))
+                .ToList();
+
+            return (roles, unknown);
+        }
+
+        private ActionResult UnknownRoles(IEnumerable<string> names)
+        {
+            ModelState.AddModelError("Roles", $"Unknown roles: {string.Join(", ", names)}.");
+            return ValidationProblem(ModelState);
+        }
+
+        // Emails are stored trimmed and in lower case, so "Mona@Example.com" and "mona@example.com" are the same user.
+        private static string NormalizeEmail(string email) => email.Trim().ToLowerInvariant();
+
+        private ObjectResult EmailTaken(string email) =>
+            Problem(
+                statusCode: StatusCodes.Status409Conflict,
+                title: "Email already in use",
+                detail: $"A user with the email '{email}' already exists.");
     }
 }

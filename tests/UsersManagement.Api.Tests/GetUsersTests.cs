@@ -83,6 +83,18 @@ public sealed class GetUsersTests : ApiTestBase
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
+    [Theory]
+    [InlineData("%")]
+    [InlineData("_")]
+    public async Task Search_treats_wildcard_characters_as_plain_text(string search)
+    {
+        await SeedThreeUsersAsync();
+
+        var users = await ListAsync($"?search={Uri.EscapeDataString(search)}");
+
+        Assert.Empty(users);
+    }
+
     private async Task<List<UserResponse>> ListAsync(string query) =>
         await ReadAsync<List<UserResponse>>(await Client.GetAsync(UsersUrl + query));
 

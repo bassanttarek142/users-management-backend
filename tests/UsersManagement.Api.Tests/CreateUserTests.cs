@@ -85,4 +85,54 @@ public sealed class CreateUserTests : ApiTestBase
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
+
+    [Fact]
+    public async Task The_mobile_number_is_optional()
+    {
+        var body = NewUser();
+        body.Remove("mobileNumber");
+
+        var created = await CreateUserAsync(body);
+
+        var user = await ReadAsync<UserResponse>(await Client.GetAsync($"{UsersUrl}/{created.Id}"));
+        Assert.Null(user.MobileNumber);
+    }
+
+    [Fact]
+    public async Task Rejects_an_email_that_is_already_used()
+    {
+        await CreateUserAsync(NewUser(email: "mona@example.com"));
+
+        var response = await PostUserAsync(NewUser(firstName: "Copy", email: " Mona@Example.com "));
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Equal(1, await ReadAsync<int>(await Client.GetAsync($"{UsersUrl}/count")));
+    }
+
+    [Fact]
+    public async Task Stores_the_email_trimmed_and_in_lower_case()
+    {
+        var created = await CreateUserAsync(NewUser(email: " Mona.Adel@Example.com"));
+
+        Assert.Equal("mona.adel@example.com", created.Email);
+    }
+
+    [Fact]
+    public async Task Rejects_a_user_without_any_role()
+    {
+        var body = NewUser();
+        body["roles"] = Array.Empty<string>();
+
+        var response = await PostUserAsync(body);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Ignores_case_and_repeated_role_names()
+    {
+        var created = await CreateUserAsync(NewUser(roles: ["Admin", "admin", "ADMIN", "reviewer"]));
+
+        Assert.Equal(new[] { "Admin", "Reviewer" }, created.Roles.Order());
+    }
 }
