@@ -27,4 +27,27 @@ public sealed class SmokeTests : ApiTestBase
         Assert.Equal(JsonValueKind.Array, document.RootElement[0].GetProperty("roles").ValueKind);
         Assert.DoesNotContain("$id", json);
     }
+
+    [Fact]
+    public async Task Errors_are_problem_details()
+    {
+        var response = await Client.GetAsync($"{UsersUrl}/999");
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        using var problem = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        Assert.Equal(404, problem.RootElement.GetProperty("status").GetInt32());
+        Assert.Equal("User with ID 999 was not found.", problem.RootElement.GetProperty("detail").GetString());
+    }
+
+    [Fact]
+    public async Task Unknown_roles_are_reported_as_a_validation_error_on_roles()
+    {
+        var response = await PostUserAsync(NewUser(roles: ["Wizard"]));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        using var problem = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        var errors = problem.RootElement.GetProperty("errors").GetProperty("Roles");
+        Assert.Equal("Unknown roles: Wizard.", errors[0].GetString());
+    }
 }
