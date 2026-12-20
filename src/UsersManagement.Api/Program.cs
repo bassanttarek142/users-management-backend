@@ -10,7 +10,16 @@ builder.Services.AddRouting(options => options.LowercaseUrls = true);
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new()
+    {
+        Title = "Users Management API",
+        Version = "v1",
+        Description = "Create, list, search, update and delete users and their roles.",
+    });
+    options.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, $"{typeof(Program).Assembly.GetName().Name}.xml"));
+});
 builder.Services.AddCors();
 
 builder.Services.AddSingleton(TimeProvider.System);
