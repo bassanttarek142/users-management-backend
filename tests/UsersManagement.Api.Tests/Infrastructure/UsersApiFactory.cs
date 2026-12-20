@@ -97,17 +97,24 @@ public sealed class UsersApiFactory : WebApplicationFactory<Program>
 
     protected override void Dispose(bool disposing)
     {
-        if (disposing && _sqlServerDatabase is not null && _databaseCreated)
-        {
-            using var scope = Services.CreateScope();
-            scope.ServiceProvider.GetRequiredService<ApplicationDbContext>().Database.EnsureDeleted();
-        }
-
+        // Stops the host first. WebApplicationFactory calls Dispose(true) more than once along the way.
         base.Dispose(disposing);
 
-        if (disposing)
+        if (!disposing)
         {
-            _sqlite?.Dispose();
+            return;
+        }
+
+        _sqlite?.Dispose();
+
+        if (_sqlServerDatabase is not null && _databaseCreated)
+        {
+            _databaseCreated = false;
+
+            // The host's services are gone by now, so drop the database through a context of our own.
+            var options = new DbContextOptionsBuilder<ApplicationDbContext>().UseSqlServer(_sqlServerDatabase).Options;
+            using var db = new ApplicationDbContext(options);
+            db.Database.EnsureDeleted();
         }
     }
 }
