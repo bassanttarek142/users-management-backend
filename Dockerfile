@@ -1,32 +1,27 @@
-# See https://aka.ms/customizecontainer to learn how to customize your debug container and how Visual Studio uses this Dockerfile to build your images for faster debugging.
+# syntax=docker/dockerfile:1
 
-# Depending on the operating system of the host machines(s) that will build or run the containers, the image specified in the FROM statement may need to be changed.
-# For more information, please see https://aka.ms/containercompat
-
-# This stage is used when running from VS in fast mode (Default for Debug configuration)
-FROM mcr.microsoft.com/dotnet/aspnet:8.0-nanoserver-1809 AS base
-WORKDIR /app
-EXPOSE 8080
-EXPOSE 8081
-
-
-# This stage is used to build the service project
-FROM mcr.microsoft.com/dotnet/sdk:8.0-nanoserver-1809 AS build
-ARG BUILD_CONFIGURATION=Release
+# Build stage: restore and publish the API with the .NET 10 SDK.
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
-COPY ["Qorrect-Backend-Task/Qorrect-Backend-Task.csproj", "Qorrect-Backend-Task/"]
-RUN dotnet restore "./Qorrect-Backend-Task/Qorrect-Backend-Task.csproj"
-COPY . .
-WORKDIR "/src/Qorrect-Backend-Task"
-RUN dotnet build "./Qorrect-Backend-Task.csproj" -c %BUILD_CONFIGURATION% -o /app/build
 
-# This stage is used to publish the service project to be copied to the final stage
-FROM build AS publish
-ARG BUILD_CONFIGURATION=Release
-RUN dotnet publish "./Qorrect-Backend-Task.csproj" -c %BUILD_CONFIGURATION% -o /app/publish /p:UseAppHost=false
+# Restore first, so this layer is cached until a project file changes.
+COPY global.json Directory.Build.props .editorconfig ./
+COPY src/UsersManagement.Api/UsersManagement.Api.csproj src/UsersManagement.Api/
+RUN dotnet restore src/UsersManagement.Api/UsersManagement.Api.csproj
 
-# This stage is used in production or when running from VS in regular mode (Default when not using the Debug configuration)
-FROM base AS final
+COPY src/ src/
+RUN dotnet publish src/UsersManagement.Api/UsersManagement.Api.csproj \
+    --configuration Release \
+    --no-restore \
+    --output /app/publish \
+    -p:UseAppHost=false
+
+# Runtime stage: only the ASP.NET Core runtime and the published app.
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
 WORKDIR /app
-COPY --from=publish /app/publish .
-ENTRYPOINT ["dotnet", "Qorrect-Backend-Task.dll"]
+COPY --from=build /app/publish .
+
+# The image listens on port 8080 and runs as the non-root "app" user that the base image provides.
+EXPOSE 8080
+USER $APP_UID
+ENTRYPOINT ["dotnet", "UsersManagement.Api.dll"]
