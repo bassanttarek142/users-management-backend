@@ -1,6 +1,4 @@
 using System.Net.Http.Json;
-using System.Text.Json;
-using System.Text.Json.Serialization;
 
 namespace UsersManagement.Api.Tests.Infrastructure;
 
@@ -11,12 +9,6 @@ namespace UsersManagement.Api.Tests.Infrastructure;
 public abstract class ApiTestBase : IDisposable
 {
     protected const string UsersUrl = "/api/users";
-
-    // The API writes JSON with reference metadata ($id / $values), so responses are read the same way.
-    protected static readonly JsonSerializerOptions ResponseJson = new(JsonSerializerDefaults.Web)
-    {
-        ReferenceHandler = ReferenceHandler.Preserve,
-    };
 
     protected ApiTestBase()
     {
@@ -55,7 +47,7 @@ public abstract class ApiTestBase : IDisposable
 
     protected static async Task<T> ReadAsync<T>(HttpResponseMessage response)
     {
-        var value = await response.Content.ReadFromJsonAsync<T>(ResponseJson);
+        var value = await response.Content.ReadFromJsonAsync<T>();
         Assert.NotNull(value);
         return value;
     }
